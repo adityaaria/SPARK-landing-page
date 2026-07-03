@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPARK — Scan · Prompt · AI · Routing · Knowledge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1220;
+    --bg-panel:#0d1626;
+    --bg-panel-2:#101b30;
+    --grid:#16233c;
+    --grid-strong:#1c2c4a;
+    --spark:#ff9142;
+    --spark-bright:#ffc978;
+    --circuit:#6fe3d6;
+    --text:#eaf0f6;
+    --text-dim:#8b9bb8;
+    --text-faint:#4c5975;
+    --mono:'IBM Plex Mono', ui-monospace, monospace;
+    --sans:'IBM Plex Sans', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:44px 44px;
+    background-position:-1px -1px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+  a{color:inherit;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px;}
+  ::selection{background:var(--spark); color:#0a1220;}
+
+  /* corner-bracket panel, schematic frame */
+  .panel{
+    position:relative;
+    border:1px solid var(--grid-strong);
+    background:linear-gradient(180deg, rgba(16,27,48,0.55), rgba(13,22,38,0.35));
+  }
+  .panel::before, .panel::after,
+  .panel .bl, .panel .br{
+    content:''; position:absolute; width:14px; height:14px; pointer-events:none;
+  }
+  .panel::before{ top:-1px; left:-1px; border-top:2px solid var(--spark); border-left:2px solid var(--spark); }
+  .panel::after{ top:-1px; right:-1px; border-top:2px solid var(--spark); border-right:2px solid var(--spark); }
+  .panel .bl{ bottom:-1px; left:-1px; border-bottom:2px solid var(--spark); border-left:2px solid var(--spark); }
+  .panel .br{ bottom:-1px; right:-1px; border-bottom:2px solid var(--spark); border-right:2px solid var(--spark); }
+
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--spark); display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:18px; height:1px; background:var(--spark); display:inline-block;}
+
+  /* NAV */
+  header{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:blur(10px);
+    background:rgba(10,18,32,0.82);
+    border-bottom:1px solid var(--grid-strong);
+  }
+  nav{display:flex; align-items:center; justify-content:space-between; padding:16px 28px; max-width:1120px; margin:0 auto;}
+  .logo{display:flex; align-items:center; gap:10px; font-family:var(--mono); font-weight:600; letter-spacing:.08em; font-size:15px;}
+  .logo .dot{width:9px; height:9px; border-radius:50%; background:var(--spark); box-shadow:0 0 10px 2px rgba(255,145,66,.7); animation:blink 2.4s ease-in-out infinite;}
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .navlinks{display:flex; gap:26px; font-family:var(--mono); font-size:12.5px; letter-spacing:.04em;}
+  .navlinks a{color:var(--text-dim); text-decoration:none; transition:color .2s;}
+  .navlinks a:hover{color:var(--spark-bright);}
+  .navlinks{display:none;}
+  @media(min-width:760px){ .navlinks{display:flex;} }
+  .navcta{font-family:var(--mono); font-size:12px; letter-spacing:.05em; color:var(--bg); background:var(--spark); padding:9px 16px; text-decoration:none; white-space:nowrap;}
+
+  /* HERO */
+  .hero{padding:88px 0 60px; position:relative;}
+  .hero-grid{display:grid; gap:40px;}
+  @media(min-width:900px){ .hero-grid{grid-template-columns:1.05fr .95fr; align-items:center;} }
+  h1.title{
+    font-family:var(--mono); font-weight:700; letter-spacing:-.01em;
+    font-size:clamp(38px,6vw,64px); line-height:1.04; margin:18px 0 20px;
+  }
+  h1.title .s{color:var(--spark);}
+  .lede{color:var(--text-dim); font-size:17px; max-width:52ch; margin-bottom:30px;}
+  .cta-row{display:flex; flex-wrap:wrap; gap:14px; margin-bottom:26px;}
+  .btn{
+    font-family:var(--mono); font-size:13px; letter-spacing:.04em; text-decoration:none;
+    padding:13px 22px; display:inline-flex; align-items:center; gap:10px; border:1px solid var(--grid-strong);
+    transition:border-color .2s, transform .15s, background .2s;
+  }
+  .btn-primary{background:var(--spark); color:#0a1220; border-color:var(--spark); font-weight:600;}
+  .btn-primary:hover{background:var(--spark-bright); transform:translateY(-1px);}
+  .btn-ghost{color:var(--text); border-color:var(--grid-strong);}
+  .btn-ghost:hover{border-color:var(--circuit); color:var(--circuit);}
+  .install-line{
+    font-family:var(--mono); font-size:13px; color:var(--text-dim);
+    background:var(--bg-panel); border:1px solid var(--grid-strong); padding:14px 16px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:420px;
+  }
+  .install-line span.cmd{color:var(--circuit);}
+  .copybtn{background:none; border:1px solid var(--grid-strong); color:var(--text-dim); font-family:var(--mono); font-size:11px; padding:6px 10px; cursor:pointer; transition:.2s;}
+  .copybtn:hover{color:var(--spark-bright); border-color:var(--spark);}
+
+  /* hero circuit diagram */
+  .circuit-box{padding:26px 18px;}
+  svg text{font-family:var(--mono);}
+  .node-label{fill:var(--text-dim); font-size:10.5px; letter-spacing:.08em;}
+  .node-sub{fill:var(--text-faint); font-size:8.5px;}
+
+  section{padding:76px 0; border-top:1px solid var(--grid);}
+  h2.h{
+    font-family:var(--mono); font-weight:700; font-size:clamp(24px,3.4vw,34px); letter-spacing:-.01em; margin:14px 0 14px;
+  }
+  .section-lede{color:var(--text-dim); max-width:64ch; margin-bottom:44px; font-size:15.5px;}
+
+  /* HOW IT WORKS */
+  .flow{display:grid; gap:16px;}
+  @media(min-width:820px){ .flow{grid-template-columns:repeat(3,1fr);} }
+  .flow-card{padding:22px; position:relative;}
+  .flow-card h3{font-family:var(--mono); font-size:14.5px; color:var(--spark-bright); margin-bottom:10px; letter-spacing:.02em;}
+  .flow-card p{color:var(--text-dim); font-size:14px;}
+  .flow-arrow{display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-family:var(--mono);}
+  @media(max-width:819px){ .flow-arrow{transform:rotate(90deg); padding:4px 0;} }
+
+  /* WORKFLOW STEPS - numbered, real sequence */
+  .steps{display:flex; flex-direction:column;}
+  .step{
+    display:grid; grid-template-columns:64px 1fr; gap:22px; padding:26px 0; border-top:1px dashed var(--grid-strong);
+    position:relative;
+  }
+  .step:first-child{border-top:none;}
+  .step-num{
+    font-family:var(--mono); font-size:26px; color:var(--text-faint); font-weight:600;
+    position:relative;
+  }
+  .step.active .step-num{color:var(--spark);}
+  .step h4{font-family:var(--mono); font-size:16px; margin-bottom:8px; color:var(--text);}
+  .step h4 code{color:var(--circuit); font-weight:600;}
+  .step p{color:var(--text-dim); font-size:14.5px; max-width:66ch;}
+
+  /* SKILLS MAPPING CHART */
+  .skillmap{display:grid; gap:18px;}
+  @media(min-width:760px){ .skillmap{grid-template-columns:repeat(2,1fr);} }
+  .cat{padding:22px;}
+  .cat-head{display:flex; align-items:center; justify-content:between; gap:10px; margin-bottom:16px;}
+  .cat-head .tag{
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    padding:4px 9px; border:1px solid var(--grid-strong); color:var(--circuit);
+  }
+  .cat-head h3{font-family:var(--mono); font-size:16px;}
+  .skill-row{
+    display:flex; align-items:baseline; gap:10px; padding:9px 0; border-top:1px solid var(--grid);
+    font-size:13.5px;
+  }
+  .skill-row:first-of-type{border-top:none;}
+  .skill-row .node{width:6px; height:6px; border-radius:50%; background:var(--spark); flex:none; margin-top:6px;}
+  .skill-row .name{font-family:var(--mono); color:var(--text); white-space:nowrap;}
+  .skill-row .desc{color:var(--text-faint);}
+
+  /* INSTALL */
+  .harness-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
+  @media(min-width:640px){ .harness-grid{grid-template-columns:repeat(3,1fr);} }
+  @media(min-width:900px){ .harness-grid{grid-template-columns:repeat(4,1fr);} }
+  .harness{
+    font-family:var(--mono); font-size:13px; padding:14px 12px; border:1px solid var(--grid-strong);
+    background:var(--bg-panel); color:var(--text-dim); transition:.2s; cursor:default;
+  }
+  .harness:hover{border-color:var(--spark); color:var(--text);}
+  .code-block{
+    font-family:var(--mono); font-size:13px; background:#080e1a; border:1px solid var(--grid-strong);
+    padding:16px; margin-top:22px; color:var(--circuit); overflow-x:auto;
+  }
+  .code-block .c{color:var(--text-faint);}
+  .code-block.sm{margin-top:12px; font-size:12.5px; line-height:1.75;}
+
+  .harness-list{margin-top:26px; display:flex; flex-direction:column; gap:8px;}
+  .harness-d{border:1px solid var(--grid-strong); background:var(--bg-panel);}
+  .harness-d summary{
+    list-style:none; cursor:pointer; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;
+    gap:12px; font-family:var(--mono);
+  }
+  .harness-d summary::-webkit-details-marker{display:none;}
+  .harness-d summary::after{
+    content:'+'; color:var(--spark); font-size:16px; flex:none; transition:transform .2s;
+  }
+  .harness-d[open] summary::after{content:'–';}
+  .harness-d summary:hover{background:rgba(255,145,66,0.05);}
+  .hname{font-size:14px; color:var(--text);}
+  .htag{font-size:10.5px; color:var(--text-faint); letter-spacing:.06em; text-transform:uppercase; margin-right:auto; margin-left:14px;}
+  .hbody{padding:0 18px 20px; border-top:1px solid var(--grid);}
+  .hnote{color:var(--text-dim); font-size:13px; margin-top:12px;}
+  .hnote:first-child{margin-top:14px;}
+  .hnote b{color:var(--text);}
+
+  /* PHILOSOPHY */
+  .phil-grid{display:grid; gap:2px; background:var(--grid-strong); border:1px solid var(--grid-strong);}
+  @media(min-width:760px){ .phil-grid{grid-template-columns:repeat(4,1fr);} }
+  .phil-item{background:var(--bg); padding:26px 20px;}
+  .phil-item .n{font-family:var(--mono); color:var(--text-faint); font-size:12px; letter-spacing:.1em;}
+  .phil-item h4{font-family:var(--mono); font-size:15px; margin:10px 0 8px; color:var(--spark-bright);}
+  .phil-item p{color:var(--text-dim); font-size:13.5px;}
+
+  /* DOCS */
+  .docs-grid{display:grid; gap:14px;}
+  @media(min-width:760px){ .docs-grid{grid-template-columns:repeat(2,1fr);} }
+  .doc-link{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:18px 20px; border:1px solid var(--grid-strong); text-decoration:none; color:var(--text);
+    transition:.2s;
+  }
+  .doc-link:hover{border-color:var(--circuit); background:var(--bg-panel);}
+  .doc-link .t{font-family:var(--mono); font-size:14px;}
+  .doc-link .d{color:var(--text-faint); font-size:12.5px; margin-top:4px;}
+  .doc-link .arrow{color:var(--circuit); font-family:var(--mono); flex:none;}
+
+  footer{border-top:1px solid var(--grid-strong); padding:44px 0 60px;}
+  .foot-row{display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px; align-items:center;}
+  .foot-links{display:flex; gap:22px; font-family:var(--mono); font-size:12.5px;}
+  .foot-links a{color:var(--text-dim); text-decoration:none;}
+  .foot-links a:hover{color:var(--spark-bright);}
+  .foot-note{color:var(--text-faint); font-size:12.5px; font-family:var(--mono); margin-top:20px;}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo"><span class="dot"></span> SPARK</div>
+    <div class="navlinks">
+      <a href="#how">How it works</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#skills">Skills</a>
+      <a href="#install">Install</a>
+      <a href="#docs">Docs</a>
+    </div>
+    <a class="navcta" href="https://github.com/adityaaria/SPARK" target="_blank" rel="noopener">GitHub →</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">METHODOLOGY FOR CODING AGENTS</div>
+      <h1 class="title">Scan · Prompt · <span class="s">AI</span> · Routing · Knowledge</h1>
+      <p class="lede">SPARK adalah metodologi pengembangan software yang lengkap untuk coding agent Anda — dibangun di atas kumpulan skill yang composable, lengkap dengan instruksi awal yang memastikan agent Anda benar-benar memakainya.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#install">Pasang SPARK →</a>
+        <a class="btn btn-ghost" href="https://github.com/adityaaria/SPARK" target="_blank" rel="noopener">Lihat di GitHub</a>
+      </div>
+      <div class="install-line">
+        <span><span class="c" style="color:var(--text-faint)">$</span> npx <span class="cmd">@adityaaria/spark</span> install</span>
+        <button class="copybtn" onclick="copyCmd(this)">COPY</button>
+      </div>
+    </div>
+
+    <div class="panel circuit-box"><span class="bl"></span><span class="br"></span>
+      <svg viewBox="0 0 360 300" width="100%" height="auto" role="img" aria-label="Diagram alur SPARK: Scan, Prompt, AI, Routing, Knowledge">
+        <defs>
+          <linearGradient id="trace" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#6fe3d6" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="#6fe3d6" stop-opacity="0.55"/>
+          </linearGradient>
+        </defs>
+        <!-- circuit backbone -->
+        <path d="M40 60 L320 60 M40 150 L320 150 M40 240 L320 240 M60 60 L60 240 M180 60 L180 150 M300 150 L300 240" stroke="#1c2c4a" stroke-width="1.5" fill="none"/>
+        <path id="pulse-path" d="M40 60 L320 60" stroke="url(#trace)" stroke-width="2" fill="none"/>
+
+        <!-- nodes -->
+        <g>
+          <circle cx="60" cy="60" r="7" fill="#ff9142"><animate attributeName="opacity" values="1;.35;1" dur="4s" begin="0s" repeatCount="indefinite"/></circle>
+          <text x="60" y="40" text-anchor="middle" class="node-label">SCAN</text>
+          <text x="60" y="26" text-anchor="middle" class="node-sub">01</text>
+        </g>
+        <g>
+          <circle cx="180" cy="60" r="7" fill="#ff9142"><animate attributeName="opacity" values=".35;1;.35" dur="4s" begin="0.6s" repeatCount="indefinite"/></circle>
+          <text x="180" y="40" text-anchor="middle" class="node-label">PROMPT</text>
+          <text x="180" y="26" text-anchor="middle" class="node-sub">02</text>
+        </g>
+        <g>
+          <circle cx="300" cy="60" r="7" fill="#ff9142"><animate attributeName="opacity" values=".35;1;.35" dur="4s" begin="1.2s" repeatCount="indefinite"/></circle>
+          <text x="300" y="40" text-anchor="middle" class="node-label">AI</text>
+          <text x="300" y="26" text-anchor="middle" class="node-sub">03</text>
+        </g>
+        <g>
+          <circle cx="300" cy="150" r="7" fill="#ff9142"><animate attributeName="opacity" values=".35;1;.35" dur="4s" begin="1.8s" repeatCount="indefinite"/></circle>
+          <text x="300" y="175" text-anchor="middle" class="node-label">ROUTING</text>
+          <text x="300" y="130" text-anchor="middle" class="node-sub">04</text>
+        </g>
+        <g>
+          <circle cx="180" cy="150" r="7" fill="#ff9142"><animate attributeName="opacity" values=".35;1;.35" dur="4s" begin="2.4s" repeatCount="indefinite"/></circle>
+          <text x="180" y="175" text-anchor="middle" class="node-label">KNOWLEDGE</text>
+          <text x="180" y="130" text-anchor="middle" class="node-sub">05</text>
+        </g>
+
+        <!-- traveling spark -->
+        <circle r="4.5" fill="#ffc978">
+          <animateMotion dur="4s" repeatCount="indefinite"
+            path="M60 60 L180 60 L300 60 L300 150 L180 150" />
+          <animate attributeName="opacity" values="0;1;1;1;1;0" dur="4s" repeatCount="indefinite"/>
+        </circle>
+
+        <text x="60" y="270" class="node-sub" fill="#4c5975" font-size="9">skills yang</text>
+        <text x="60" y="282" class="node-sub" fill="#4c5975" font-size="9">composable</text>
+        <text x="300" y="270" text-anchor="end" class="node-sub" fill="#4c5975" font-size="9">subagent-driven</text>
+        <text x="300" y="282" text-anchor="end" class="node-sub" fill="#4c5975" font-size="9">development</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">CARA KERJA</div>
+    <h2 class="h">Dari ide mentah sampai kode yang teruji</h2>
+    <p class="section-lede">Semuanya dimulai sejak coding agent Anda dinyalakan. Begitu SPARK mendeteksi Anda sedang membangun sesuatu, agent tidak langsung menulis kode — ia mundur selangkah dan menanyakan apa yang sebenarnya ingin Anda capai.</p>
+    <div class="flow">
+      <div class="panel flow-card"><span class="bl"></span><span class="br"></span>
+        <h3>01 — Gali spesifikasi</h3>
+        <p>Ide kasar diperhalus lewat percakapan, ditampilkan kembali dalam potongan yang cukup pendek untuk benar-benar Anda baca dan setujui.</p>
+      </div>
+      <div class="panel flow-card"><span class="bl"></span><span class="br"></span>
+        <h3>02 — Susun rencana</h3>
+        <p>Setelah desain disetujui, agent menyusun rencana implementasi sejelas instruksi untuk engineer junior — menekankan TDD merah/hijau, YAGNI, dan DRY.</p>
+      </div>
+      <div class="panel flow-card"><span class="bl"></span><span class="br"></span>
+        <h3>03 — Eksekusi mandiri</h3>
+        <p>Begitu Anda bilang "go", proses subagent-driven-development berjalan — setiap tugas dikerjakan, diperiksa, ditinjau, lalu lanjut — sering kali tanpa menyimpang dari rencana selama berjam-jam.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="workflow">
+  <div class="wrap">
+    <div class="eyebrow">ALUR KERJA</div>
+    <h2 class="h">Tujuh tahap, satu jalur ignition</h2>
+    <p class="section-lede">Skill-skill ini aktif secara otomatis dan berurutan — agent memeriksa skill yang relevan sebelum mengerjakan tugas apa pun. Ini bukan saran, tapi alur wajib.</p>
+    <div class="steps">
+      <div class="step active">
+        <div class="step-num">01</div>
+        <div><h4><code>brainstorming</code></h4><p>Aktif sebelum menulis kode. Menyaring ide kasar lewat pertanyaan, mengeksplorasi alternatif, menyajikan desain per bagian untuk divalidasi, lalu menyimpan dokumen desainnya.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div><h4><code>using-git-worktrees</code></h4><p>Aktif setelah desain disetujui. Membuat ruang kerja terisolasi di branch baru, menjalankan setup proyek, dan memastikan baseline test-nya bersih.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div><h4><code>writing-plans</code></h4><p>Aktif begitu desain disetujui. Memecah pekerjaan menjadi tugas-tugas kecil (2–5 menit tiap tugas), lengkap dengan path file, kode utuh, dan langkah verifikasi.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div><h4><code>subagent-driven-development</code> / <code>executing-plans</code></h4><p>Aktif saat rencana siap. Mengirim subagent baru untuk tiap tugas dengan review dua tahap (kesesuaian spek, lalu kualitas kode), atau eksekusi bertahap dengan checkpoint manusia.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">05</div>
+        <div><h4><code>test-driven-development</code></h4><p>Aktif saat implementasi. Menegakkan siklus RED-GREEN-REFACTOR: tulis test yang gagal, lihat gagalnya, tulis kode minimal, lihat lolosnya, lalu commit. Kode yang ditulis sebelum test-nya dihapus.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">06</div>
+        <div><h4><code>requesting-code-review</code></h4><p>Aktif di antara tugas. Meninjau hasil kerja terhadap rencana, melaporkan masalah berdasarkan tingkat keparahan. Isu kritis menghentikan progres.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">07</div>
+        <div><h4><code>finishing-a-development-branch</code></h4><p>Aktif saat semua tugas selesai. Memverifikasi test, menyajikan opsi (merge / PR / simpan / buang), lalu membersihkan worktree.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="eyebrow">SKILL MAPPING</div>
+    <h2 class="h">Peta pustaka skill</h2>
+    <p class="section-lede">Setiap skill dipetakan ke satu fungsi dalam siklus pengembangan — dari pengujian dan debugging, sampai kolaborasi dan skill tentang skill itu sendiri.</p>
+    <div class="skillmap">
+      <div class="panel cat"><span class="bl"></span><span class="br"></span>
+        <div class="cat-head"><span class="tag">Testing</span><h3>Pengujian</h3></div>
+        <div class="skill-row"><span class="node"></span><span class="name">test-driven-development</span><span class="desc">— siklus RED-GREEN-REFACTOR, termasuk referensi anti-pola testing</span></div>
+      </div>
+      <div class="panel cat"><span class="bl"></span><span class="br"></span>
+        <div class="cat-head"><span class="tag">Debugging</span><h3>Debugging</h3></div>
+        <div class="skill-row"><span class="node"></span><span class="name">systematic-debugging</span><span class="desc">— proses root-cause 4 fase (root-cause-tracing, defense-in-depth, condition-based-waiting)</span></div>
+        <div class="skill-row"><span class="node"></span><span class="name">verification-before-completion</span><span class="desc">— memastikan perbaikan benar-benar berhasil</span></div>
+      </div>
+      <div class="panel cat"><span class="bl"></span><span class="br"></span>
+        <div class="cat-head"><span class="tag">Collaboration</span><h3>Kolaborasi</h3></div>
+        <div class="skill-row"><span class="node"></span><span class="name">brainstorming</span><span class="desc">— penyempurnaan desain ala Socratic</span></div>
+        <div class="skill-row"><span class="node"></span><span class="name">writing-plans</span><span class="desc">— rencana implementasi rinci</span></div>
+        <div class="skill-row"><span class="node"></span><span class="name">executing-plans</span><span class="desc">— eksekusi bertahap dengan checkpoint</span></div>
+        <div class="skill-row"><span class="node"></span><span class="name">dispatching-parallel-agents</span><span class="desc">— alur subagent paralel</span></div>
+        <div class="skill-row"><span class="node"></span><span class="name">requesting-code-review</span><span class="desc">— checklist sebelum review</span></div>
+        <div class="skill-row"><span class="node"></span><span class="name">receiving-code-review</span><span class="desc">— merespons masukan review</span></div>
+        <div class="skill-row"><span class="node"></span><span class="name">using-git-worktrees</span><span class="desc">— branch pengembangan paralel</span></div>
+        <div class="skill-row"><span class="node"></span><span class="name">finishing-a-development-branch</span><span class="desc">— alur keputusan merge/PR</span></div>
+        <div class="skill-row"><span class="node"></span><span class="name">subagent-driven-development</span><span class="desc">— iterasi cepat dengan review dua tahap</span></div>
+      </div>
+      <div class="panel cat"><span class="bl"></span><span class="br"></span>
+        <div class="cat-head"><span class="tag">Meta</span><h3>Meta</h3></div>
+        <div class="skill-row"><span class="node"></span><span class="name">writing-skills</span><span class="desc">— membuat skill baru sesuai best practice, termasuk metodologi pengujiannya</span></div>
+        <div class="skill-row"><span class="node"></span><span class="name">using-spark</span><span class="desc">— pengantar ke sistem skill SPARK</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="eyebrow">INSTALASI</div>
+    <h2 class="h">Satu perintah, banyak harness</h2>
+    <p class="section-lede">Instalasi berbeda tiap harness — kalau Anda memakai lebih dari satu, pasang SPARK secara terpisah untuk masing-masing. Atau pakai meta-installer di bawah untuk dituntun memilih harness Anda.</p>
+    <div class="code-block"><span class="c">$</span> npx @adityaaria/spark install <span class="c">          # meta-installer, tanya harness Anda</span><br><span class="c">$</span> npx @adityaaria/spark install --harness cursor <span class="c"># paksa harness tertentu</span></div>
+
+    <div class="harness-list">
+      <details class="harness-d" open>
+        <summary><span class="hname">Claude Code</span><span class="htag">2 jalur resmi</span></summary>
+        <div class="hbody">
+          <p class="hnote">Official Marketplace</p>
+          <div class="code-block sm"><span class="c">/</span>plugin install spark@claude-plugins-official</div>
+          <p class="hnote">SPARK Marketplace (plugin tambahan lain juga tersedia di sini)</p>
+          <div class="code-block sm"><span class="c">/</span>plugin marketplace add adityaaria/SPARK-marketplace<br><span class="c">/</span>plugin install spark@spark-marketplace</div>
+        </div>
+      </details>
+      <details class="harness-d">
+        <summary><span class="hname">Antigravity</span><span class="htag">plugin dari repo</span></summary>
+        <div class="hbody">
+          <div class="code-block sm">agy plugin install https://github.com/adityaaria/SPARK</div>
+          <p class="hnote">Session-start hook langsung aktif sejak pesan pertama. Install ulang perintah yang sama untuk update.</p>
+        </div>
+      </details>
+      <details class="harness-d">
+        <summary><span class="hname">Codex App</span><span class="htag">via UI</span></summary>
+        <div class="hbody"><p class="hnote">Buka Plugins di sidebar → cari SPARK di bagian Coding → klik <b>+</b> lalu ikuti prompt-nya.</p></div>
+      </details>
+      <details class="harness-d">
+        <summary><span class="hname">Codex CLI</span><span class="htag">marketplace resmi</span></summary>
+        <div class="hbody"><div class="code-block sm">/plugins<br><span class="c">// cari:</span> spark<br><span class="c">// pilih:</span> Install Plugin</div></div>
+      </details>
+      <details class="harness-d">
+        <summary><span class="hname">Cursor</span><span class="htag">1 baris</span></summary>
+        <div class="hbody"><div class="code-block sm">/add-plugin spark</div><p class="hnote">Atau cari "spark" langsung di plugin marketplace Cursor.</p></div>
+      </details>
+      <details class="harness-d">
+        <summary><span class="hname">Factory Droid</span><span class="htag">marketplace + install</span></summary>
+        <div class="hbody"><div class="code-block sm">droid plugin marketplace add https://github.com/adityaaria/SPARK<br>droid plugin install spark@spark</div></div>
+      </details>
+      <details class="harness-d">
+        <summary><span class="hname">Gemini CLI</span><span class="htag">extension</span></summary>
+        <div class="hbody"><div class="code-block sm">gemini extensions install https://github.com/adityaaria/SPARK<br><span class="c"># update nanti:</span><br>gemini extensions update spark</div></div>
+      </details>
+      <details class="harness-d">
+        <summary><span class="hname">GitHub Copilot CLI</span><span class="htag">marketplace + install</span></summary>
+        <div class="hbody"><div class="code-block sm">copilot plugin marketplace add adityaaria/SPARK-marketplace<br>copilot plugin install spark@spark-marketplace</div></div>
+      </details>
+      <details class="harness-d">
+        <summary><span class="hname">Kimi Code</span><span class="htag">marketplace / repo langsung</span></summary>
+        <div class="hbody"><div class="code-block sm">/plugins<br><span class="c">// Marketplace &gt; SPARK &gt; install, atau:</span><br>/plugins install https://github.com/adityaaria/SPARK</div><p class="hnote">Dokumentasi detail: <a href="https://github.com/adityaaria/SPARK/blob/main/docs/README.kimi.md" target="_blank" rel="noopener" style="color:var(--circuit)">docs/README.kimi.md</a></p></div>
+      </details>
+      <details class="harness-d">
+        <summary><span class="hname">OpenCode</span><span class="htag">instalasi terpisah</span></summary>
+        <div class="hbody"><p class="hnote">OpenCode punya mekanisme plugin sendiri — tetap perlu dipasang terpisah meski harness lain sudah pakai SPARK. Suruh OpenCode:</p><div class="code-block sm">Fetch and follow instructions from<br>https://raw.githubusercontent.com/adityaaria/SPARK/refs/heads/main/.opencode/INSTALL.md</div><p class="hnote">Dokumentasi detail: <a href="https://github.com/adityaaria/SPARK/blob/main/docs/README.opencode.md" target="_blank" rel="noopener" style="color:var(--circuit)">docs/README.opencode.md</a></p></div>
+      </details>
+      <details class="harness-d">
+        <summary><span class="hname">Pi</span><span class="htag">package + local dev</span></summary>
+        <div class="hbody"><div class="code-block sm">pi install git:github.com/adityaaria/SPARK<br><span class="c"># untuk local dev:</span><br>pi -e /path/to/spark</div><p class="hnote">Pi punya native skills, jadi tidak perlu compatibility Skill tool. Subagent &amp; task-list tool sifatnya opsional.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">KONTRIBUSI &amp; UPDATE</div>
+    <h2 class="h">Ikut membangun SPARK</h2>
+    <p class="section-lede">Kontribusi skill baru umumnya tidak diterima langsung — tapi perubahan pada skill yang sudah ada sangat terbuka, selama tetap kompatibel di semua coding agent yang didukung.</p>
+    <div class="flow">
+      <div class="panel flow-card"><span class="bl"></span><span class="br"></span>
+        <h3>Alur kontribusi</h3>
+        <p>Fork repo → pindah ke branch <code style="color:var(--circuit)">dev</code> → buat branch kerja → ikuti skill <code style="color:var(--circuit)">writing-skills</code> → submit PR dengan template yang tersedia.</p>
+      </div>
+      <div class="panel flow-card"><span class="bl"></span><span class="br"></span>
+        <h3>Pengujian skill</h3>
+        <p>Test perilaku skill memakai drill eval harness dari <a href="https://github.com/prime-radiant-inc/spark-evals/" target="_blank" rel="noopener" style="color:var(--circuit)">spark-evals</a> (di-clone ke <code style="color:var(--circuit)">evals/</code>). Test infrastruktur plugin ada di <code style="color:var(--circuit)">tests/</code>, dijalankan lewat script <code style="color:var(--circuit)">run-*.sh</code> atau <code style="color:var(--circuit)">npm test</code>.</p>
+      </div>
+      <div class="panel flow-card"><span class="bl"></span><span class="br"></span>
+        <h3>Tetap up to date</h3>
+        <p>Update SPARK sifatnya tergantung coding agent yang dipakai, tapi seringkali berjalan otomatis begitu harness Anda mengecek plugin/extension baru.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">FILOSOFI</div>
+    <h2 class="h">Empat prinsip inti</h2>
+    <div class="phil-grid panel">
+      <div class="phil-item"><div class="n">§1</div><h4>Test-Driven Development</h4><p>Tulis test lebih dulu, selalu.</p></div>
+      <div class="phil-item"><div class="n">§2</div><h4>Systematic over ad-hoc</h4><p>Proses yang konsisten, bukan tebak-tebakan.</p></div>
+      <div class="phil-item"><div class="n">§3</div><h4>Complexity reduction</h4><p>Kesederhanaan sebagai tujuan utama.</p></div>
+      <div class="phil-item"><div class="n">§4</div><h4>Evidence over claims</h4><p>Verifikasi dulu sebelum menyatakan berhasil.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="docs">
+  <div class="wrap">
+    <div class="eyebrow">DOKUMENTASI</div>
+    <h2 class="h">Baca lebih lanjut</h2>
+    <p class="section-lede">Semua dokumen inti tersedia langsung di repo — mulai dari panduan instalasi per-harness sampai catatan rilis dan panduan menulis skill baru.</p>
+    <div class="docs-grid">
+      <a class="doc-link" href="https://github.com/adityaaria/SPARK/blob/main/README.md" target="_blank" rel="noopener">
+        <div><div class="t">README.md</div><div class="d">Ikhtisar proyek, quickstart, dan instalasi lengkap</div></div><span class="arrow">↗</span>
+      </a>
+      <a class="doc-link" href="https://github.com/adityaaria/SPARK/tree/main/docs" target="_blank" rel="noopener">
+        <div><div class="t">/docs</div><div class="d">Panduan detail per-harness (Kimi Code, OpenCode, dll)</div></div><span class="arrow">↗</span>
+      </a>
+      <a class="doc-link" href="https://github.com/adityaaria/SPARK/tree/main/skills" target="_blank" rel="noopener">
+        <div><div class="t">/skills</div><div class="d">Sumber SKILL.md untuk seluruh pustaka skill</div></div><span class="arrow">↗</span>
+      </a>
+      <a class="doc-link" href="https://github.com/adityaaria/SPARK/blob/main/RELEASE-NOTES.md" target="_blank" rel="noopener">
+        <div><div class="t">RELEASE-NOTES.md</div><div class="d">Riwayat perubahan tiap versi</div></div><span class="arrow">↗</span>
+      </a>
+      <a class="doc-link" href="https://blog.fsck.com/2025/10/09/spark/" target="_blank" rel="noopener">
+        <div><div class="t">Pengumuman rilis</div><div class="d">Tulisan awal oleh Aditya Aria tentang lahirnya SPARK</div></div><span class="arrow">↗</span>
+      </a>
+      <a class="doc-link" href="https://github.com/adityaaria/SPARK/blob/main/skills/writing-skills/SKILL.md" target="_blank" rel="noopener">
+        <div><div class="t">writing-skills</div><div class="d">Panduan lengkap membuat dan menguji skill baru</div></div><span class="arrow">↗</span>
+      </a>
+      <a class="doc-link" href="https://github.com/adityaaria/SPARK/blob/main/LICENSE" target="_blank" rel="noopener">
+        <div><div class="t">LICENSE</div><div class="d">MIT License</div></div><span class="arrow">↗</span>
+      </a>
+      <a class="doc-link" href="https://github.com/adityaaria/SPARK/blob/main/AGENTS.md" target="_blank" rel="noopener">
+        <div><div class="t">AGENTS.md · CLAUDE.md · GEMINI.md</div><div class="d">Instruksi khusus per-agent yang dipakai harness masing-masing</div></div><span class="arrow">↗</span>
+      </a>
+      <a class="doc-link" href="https://github.com/prime-radiant-inc/spark-evals/" target="_blank" rel="noopener">
+        <div><div class="t">spark-evals</div><div class="d">Drill eval harness untuk menguji perilaku tiap skill</div></div><span class="arrow">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <div class="logo"><span class="dot"></span> SPARK</div>
+      <div class="foot-links">
+        <a href="https://github.com/adityaaria/SPARK/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/adityaaria/SPARK/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of Conduct</a>
+        <a href="https://blog.fsck.com" target="_blank" rel="noopener">Aditya Aria</a>
+        <a href="https://github.com/adityaaria/SPARK" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="foot-note">SPARK dibangun oleh Aditya Aria dan para kontributor · MIT License · 38 rilis (tags) di GitHub · Repo ini bukan hasil afiliasi Anthropic.</div>
+  </div>
+</footer>
+
+<script>
+  function copyCmd(btn){
+    navigator.clipboard.writeText('npx @adityaaria/spark install').then(()=>{
+      const old = btn.textContent;
+      btn.textContent = 'COPIED';
+      setTimeout(()=>{btn.textContent = old;}, 1400);
+    });
+  }
+</script>
+
+</body>
+</html>

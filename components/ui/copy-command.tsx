@@ -5,9 +5,18 @@ import { useState } from "react";
 type CopyCommandProps = {
   command: string;
   compact?: boolean;
+  className?: string;
+  label?: string;
+  copiedLabel?: string;
 };
 
-export function CopyCommand({ command, compact = false }: CopyCommandProps) {
+export function CopyCommand({
+  command,
+  compact = false,
+  className = "",
+  label = "Copy",
+  copiedLabel = "Tersalin",
+}: CopyCommandProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -39,10 +48,10 @@ export function CopyCommand({ command, compact = false }: CopyCommandProps) {
       onClick={handleCopy}
       className={`rounded-full border border-blueprint-line bg-white/[0.04] font-mono text-xs uppercase tracking-[0.18em] text-blueprint-text transition-colors hover:bg-white/[0.12] ${
         compact ? "px-3 py-2" : "px-4 py-3"
-      }`}
+      } ${className}`}
       aria-label={`Salin perintah: ${command}`}
     >
-      {copied ? "Tersalin" : "Copy"}
+      {copied ? copiedLabel : label}
     </button>
   );
 }
