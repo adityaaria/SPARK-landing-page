@@ -1,0 +1,79 @@
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/ibm-plex-mono/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --font-sans: "IBM Plex Sans";
+    --font-mono: "IBM Plex Mono";
+  }
+
+  * {
+    @apply border-blueprint-line;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-blueprint-bg font-sans text-blueprint-text;
+    min-height: 100vh;
+    background-image:
+      linear-gradient(rgba(111, 227, 214, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(111, 227, 214, 0.08) 1px, transparent 1px),
+      radial-gradient(circle at top, rgba(255, 145, 66, 0.14), transparent 34%),
+      radial-gradient(circle at bottom right, rgba(111, 227, 214, 0.12), transparent 28%);
+    background-position: center;
+    background-size: 32px 32px, 32px 32px, auto, auto;
+  }
+
+  a,
+  button {
+    @apply outline-none;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    @apply rounded-md ring-2 ring-blueprint-circuit ring-offset-2 ring-offset-blueprint-bg;
+  }
+
+  ::selection {
+    background: rgba(255, 145, 66, 0.28);
+    color: #eaf0f6;
+  }
+}
+
+@layer utilities {
+  .motion-safe-trace {
+    animation: trace-glow 5.5s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .motion-safe-trace {
+    animation: none !important;
+  }
+}
