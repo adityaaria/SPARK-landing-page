@@ -31,6 +31,48 @@ export type WorkflowItem = {
   description: string;
 };
 
+export type IntegrationStepItem = {
+  title: string;
+  description: string;
+};
+
+export type IntegrationHandoffItem = {
+  label: string;
+  value: string;
+  accent: "rudis" | "spark";
+};
+
+export type IntegrationContent = {
+  heading: {
+    eyebrow: string;
+    title: string;
+    description: string;
+  };
+  rail: {
+    leftLabel: string;
+    rightLabel: string;
+    points: Array<{
+      label: string;
+      accent: "rudis" | "spark" | "neutral";
+    }>;
+  };
+  lanes: {
+    rudis: {
+      title: string;
+      tag: string;
+      steps: IntegrationStepItem[];
+    };
+    spark: {
+      title: string;
+      tag: string;
+      steps: IntegrationStepItem[];
+    };
+  };
+  handoff: IntegrationHandoffItem[];
+  commands: string[];
+  note: string;
+};
+
 export type SkillCategory = {
   title: string;
   description: string;
@@ -60,10 +102,92 @@ export const repoUrl = "https://github.com/adityaaria/SPARK";
 export const navLinks: NavLink[] = [
   { href: "#cara-kerja", label: "How it works" },
   { href: "#workflow", label: "Workflow" },
+  { href: "#integration", label: "Integration" },
   { href: "#skills", label: "Skills" },
   { href: "#instalasi", label: "Install" },
   { href: "#docs", label: "Docs" },
 ];
+
+export const integrationContent: IntegrationContent = {
+  heading: {
+    eyebrow: "INTEGRATION",
+    title: "Rudis masuk sebagai intake, SPARK melanjutkan eksekusi",
+    description:
+      "Rudis menyusun intent fitur dan arahan tugas. SPARK mengambil alih setelah analisis untuk mengubah task itu menjadi rencana implementasi, verifikasi, dan gerbang review yang rinci.",
+  },
+  rail: {
+    leftLabel: "◂ Rudis menyusun niat",
+    rightLabel: "SPARK mengeksekusi ▸",
+    points: [
+      { label: "tasks", accent: "rudis" },
+      { label: "analyze", accent: "rudis" },
+      { label: "handoff", accent: "neutral" },
+      { label: "install", accent: "spark" },
+      { label: "continue", accent: "spark" },
+      { label: "approve", accent: "spark" },
+    ],
+  },
+  lanes: {
+    rudis: {
+      title: "Rudis",
+      tag: "// intent layer",
+      steps: [
+        {
+          title: "Buat arahan tugas",
+          description:
+            "Jalankan `/rudis.tasks` setelah spec dan plan siap. Output ditulis ke `specs/<feature>/tasks.md`.",
+        },
+        {
+          title: "Periksa konsistensi",
+          description:
+            "Jalankan `/rudis.analyze` untuk mencari celah antara `spec.md`, `plan.md`, dan `tasks.md`.",
+        },
+      ],
+    },
+    spark: {
+      title: "SPARK",
+      tag: "// execution layer",
+      steps: [
+        {
+          title: "Aktifkan integrasi Rudis",
+          description:
+            "Jalankan `spark integration install rudis` sekali dari root proyek.",
+        },
+        {
+          title: "Lanjutkan dengan SPARK",
+          description:
+            "Katakan pada agent: `Continue my Rudis tasks with SPARK.`",
+        },
+        {
+          title: "Setujui rencana SPARK",
+          description:
+            "SPARK mengubah intent tugas menjadi rencana rinci: tes, pembacaan dan pengeditan file, verifikasi, serta gerbang review.",
+        },
+      ],
+    },
+  },
+  handoff: [
+    {
+      label: "Rudis output",
+      value:
+        "`tasks.md` — apa yang dibangun, urutan user story, penanda paralel, checkpoint.",
+      accent: "rudis",
+    },
+    {
+      label: "SPARK output",
+      value:
+        "`docs/spark/plans/...` — cara implementasi: TDD, review, verifikasi.",
+      accent: "spark",
+    },
+  ],
+  commands: [
+    "spark integration install rudis",
+    "Continue my Rudis tasks with SPARK.",
+    "Continue my Rudis tasks for specs/001-invoice with SPARK.",
+  ],
+  note:
+    "SPARK tidak langsung mengeksekusi task Rudis. Ia membacanya sebagai intake tugas eksternal, lalu menyusun rencana implementasinya sendiri sebelum eksekusi.",
+};
 
 export const heroContent: HeroContent = {
   eyebrow: "METHODOLOGY FOR CODING AGENTS",
