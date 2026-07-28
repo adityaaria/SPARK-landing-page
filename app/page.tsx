@@ -48,7 +48,7 @@ export default function Home() {
               </p>
 
               <div className="spark-cta-row">
-                <a className="spark-btn spark-btn-primary" href="#install">
+                <a className="spark-btn spark-btn-primary" href="#instalasi">
                   Pasang SPARK →
                 </a>
                 <a
@@ -412,9 +412,9 @@ export default function Home() {
                     <div className="spark-code-block spark-code-block-sm">
                       /plugins
                       <br />
-                      <span className="spark-code-muted">// cari:</span> spark
+                      <span className="spark-code-muted">{"// cari:"}</span> spark
                       <br />
-                      <span className="spark-code-muted">// pilih:</span> Install
+                      <span className="spark-code-muted">{"// pilih:"}</span> Install
                       Plugin
                     </div>
                   ),
@@ -480,7 +480,7 @@ export default function Home() {
                         /plugins
                         <br />
                         <span className="spark-code-muted">
-                          // Marketplace &gt; SPARK &gt; install, atau:
+                          {"// Marketplace > SPARK > install, atau:"}
                         </span>
                         <br />
                         /plugins install https://github.com/adityaaria/SPARK
