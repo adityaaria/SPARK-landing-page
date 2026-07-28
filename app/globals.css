@@ -468,6 +468,35 @@
     font-size: 16px;
   }
 
+  .spark-integration-lanes,
+  .spark-integration-handoff {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .spark-integration-handoff > * {
+    min-width: 0;
+  }
+
+  .spark-integration-handoff p {
+    overflow-wrap: anywhere;
+  }
+
+  .spark-integration-commands {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .spark-integration-command {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .spark-skill-row {
     display: flex;
     align-items: baseline;
@@ -743,6 +772,13 @@
   .spark-hero-grid {
     grid-template-columns: 1.05fr 0.95fr;
     align-items: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .spark-integration-lanes,
+  .spark-integration-handoff {
+    grid-template-columns: 1fr;
   }
 }
 

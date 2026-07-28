@@ -85,12 +85,12 @@ export function IntegrationSection() {
           </ol>
         </div>
 
-        <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <div className="spark-integration-lanes mt-5">
           <IntegrationLane {...lanes.rudis} accent="rudis" />
           <IntegrationLane {...lanes.spark} accent="spark" />
         </div>
 
-        <div className="mt-5 grid gap-2 border border-blueprint-line bg-blueprint-panel/60 p-2 md:grid-cols-2">
+        <div className="spark-integration-handoff mt-5 border border-blueprint-line bg-blueprint-panel/60 p-2">
           {handoff.map((item) => (
             <div
               key={item.label}
@@ -106,9 +106,9 @@ export function IntegrationSection() {
           <span className="spark-panel-bl" />
           <span className="spark-panel-br" />
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-blueprint-circuit">Quick use</p>
-          <div className="mt-4 grid gap-2">
+          <div className="spark-integration-commands mt-4">
             {commands.map((command) => (
-              <code key={command} className="block overflow-x-auto whitespace-nowrap border border-blueprint-line bg-[#080e1a] px-4 py-3 font-mono text-sm text-blueprint-circuit">
+              <code key={command} className="spark-integration-command border border-blueprint-line bg-[#080e1a] px-4 py-3 font-mono text-sm text-blueprint-circuit">
                 {command}
               </code>
             ))}
