@@ -1,5 +1,7 @@
 import { CircuitHero } from "@/components/sections/circuit-hero";
+import { IntegrationSection } from "@/components/sections/integration-section";
 import { CopyCommand } from "@/components/ui/copy-command";
+import { navLinks, repoUrl } from "@/data/site-content";
 
 export default function Home() {
   return (
@@ -12,16 +14,16 @@ export default function Home() {
           </a>
 
           <div className="spark-navlinks">
-            <a href="#how">How it works</a>
-            <a href="#workflow">Workflow</a>
-            <a href="#skills">Skills</a>
-            <a href="#install">Install</a>
-            <a href="#docs">Docs</a>
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href}>
+                {link.label}
+              </a>
+            ))}
           </div>
 
           <a
             className="spark-navcta"
-            href="https://github.com/adityaaria/SPARK"
+            href={repoUrl}
             target="_blank"
             rel="noreferrer"
           >
@@ -77,7 +79,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="how" className="spark-section">
+        <section id="cara-kerja" className="spark-section">
           <div className="spark-wrap">
             <div className="spark-eyebrow">CARA KERJA</div>
             <h2 className="spark-section-title">Dari ide mentah sampai kode yang teruji</h2>
@@ -228,6 +230,8 @@ export default function Home() {
           </div>
         </section>
 
+        <IntegrationSection />
+
         <section id="skills" className="spark-section">
           <div className="spark-wrap">
             <div className="spark-eyebrow">SKILL MAPPING</div>
@@ -329,7 +333,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="install" className="spark-section">
+        <section id="instalasi" className="spark-section">
           <div className="spark-wrap">
             <div className="spark-eyebrow">INSTALASI</div>
             <h2 className="spark-section-title">Satu perintah, banyak harness</h2>
